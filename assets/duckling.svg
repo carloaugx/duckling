@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 64 64">
+  <!-- Papirus-style bottom hard shadow (offset +1px Y) -->
+  <path
+    d="M 18 9
+       C 24 9, 32 6.5, 39.5 4
+       C 40.8 3.6, 42 4.5, 41.7 6
+       C 41.4 7.7, 42.5 9, 46 9
+       C 53.5 9, 58 13.5, 58 21
+       L 58 47
+       C 58 54.5, 53.5 59, 46 59
+       L 18 59
+       C 10.5 59, 6 54.5, 6 47
+       L 6 21
+       C 6 13.5, 10.5 9, 18 9 Z"
+    fill="#000000"
+    opacity="0.2"
+  />
+
+  <!-- Main Papirus Teal squircle with top duckling tuft -->
+  <path
+    d="M 18 8
+       C 24 8, 32 5.5, 39.5 3
+       C 40.8 2.6, 42 3.5, 41.7 5
+       C 41.4 6.7, 42.5 8, 46 8
+       C 53.5 8, 58 12.5, 58 20
+       L 58 46
+       C 58 53.5, 53.5 58, 46 58
+       L 18 58
+       C 10.5 58, 6 53.5, 6 46
+       L 6 20
+       C 6 12.5, 10.5 8, 18 8 Z"
+    fill="#009688"
+  />
+
+  <!-- Subtle Papirus flat right-half fold/seam from tuft to bottom -->
+  <path
+    d="M 40 3.2
+       C 35.5 9.5, 32 14, 32 19.5
+       L 32 58
+       L 46 58
+       C 53.5 58, 58 53.5, 58 46
+       L 58 20
+       C 58 12.5, 53.5 8, 46 8
+       C 42.5 8, 41.4 6.7, 41.7 5
+       C 41.9 3.8, 41 3, 40 3.2 Z"
+    fill="#000000"
+    opacity="0.06"
+  />
+
+  <!-- Papirus signature 1px crisp top-edge highlight -->
+  <path
+    d="M 39.5 3
+       C 32 5.5, 24 8, 18 8
+       C 10.5 8, 6 12.5, 6 20
+       L 6 21
+       C 6 13.5, 10.5 9, 18 9
+       C 24 9, 32 6.5, 39.5 4
+       C 40.7 3.6, 41.7 4.3, 41.7 5.5
+       C 41.7 5.3, 41.7 5.1, 41.7 5
+       C 42 3.5, 40.8 2.6, 39.5 3 Z
+       M 41.7 5.8
+       C 41.6 7.4, 42.6 9, 46 9
+       C 53.5 9, 58 13.5, 58 21
+       L 58 20
+       C 58 12.5, 53.5 8, 46 8
+       C 42.8 8, 41.7 7, 41.7 5.8 Z"
+    fill="#ffffff"
+    opacity="0.2"
+  />
+
+  <!-- Left Eye (Papirus flat layered) -->
+  <circle cx="21.5" cy="27.5" r="5.5" fill="#000000" opacity="0.16"/>
+  <circle cx="21.5" cy="26.5" r="5.5" fill="#00796b"/>
+  <circle cx="21.5" cy="26.5" r="4.5" fill="#ffffff"/>
+  <circle cx="22.1" cy="26.8" r="2.2" fill="#3f3f3f"/>
+  <circle cx="21.3" cy="25.9" r="0.8" fill="#ffffff" opacity="0.9"/>
+
+  <!-- Right Eye (Papirus flat layered) -->
+  <circle cx="42.5" cy="27.5" r="5.5" fill="#000000" opacity="0.16"/>
+  <circle cx="42.5" cy="26.5" r="5.5" fill="#00796b"/>
+  <circle cx="42.5" cy="26.5" r="4.5" fill="#ffffff"/>
+  <circle cx="41.9" cy="26.8" r="2.2" fill="#3f3f3f"/>
+  <circle cx="41.1" cy="25.9" r="0.8" fill="#ffffff" opacity="0.9"/>
+
+  <!-- Duckling Bill: Papirus crisp shadow -->
+  <path
+    d="M 32 33.5
+       C 36.2 33.5, 38.6 38.6, 44.8 40.8
+       C 47.2 41.6, 47.6 43.4, 46.2 44.4
+       C 42.4 49.5, 21.6 49.5, 17.8 44.4
+       C 16.4 43.4, 16.8 41.6, 19.2 40.8
+       C 25.4 38.6, 27.8 33.5, 32 33.5 Z"
+    fill="#000000"
+    opacity="0.2"
+  />
+
+  <!-- Lower smiling lip (Papirus Deep Orange) -->
+  <path
+    d="M 17.6 42.2
+       C 21.2 48.6, 42.8 48.6, 46.4 42.2
+       C 40.5 44.8, 23.5 44.8, 17.6 42.2 Z"
+    fill="#e65100"
+  />
+
+  <!-- Upper sculpted bill (Papirus Material Orange) -->
+  <path
+    d="M 32 32
+       C 36.2 32, 38.6 37.2, 44.8 39.4
+       C 47.2 40.2, 47.6 42, 46.2 43
+       C 40.5 45.6, 23.5 45.6, 17.8 43
+       C 16.4 42, 16.8 40.2, 19.2 39.4
+       C 25.4 37.2, 27.8 32, 32 32 Z"
+    fill="#ff9800"
+  />
+
+  <!-- Papirus flat 1px highlight on upper bill ridge -->
+  <path
+    d="M 32 32
+       C 27.8 32, 25.4 37.2, 19.2 39.4
+       C 17.4 40, 16.7 41.2, 17.2 42.2
+       C 17.3 41.4, 18 40.8, 19.2 40.4
+       C 25.4 38.2, 27.8 33, 32 33
+       C 36.2 33, 38.6 38.2, 44.8 40.4
+       C 46 40.8, 46.7 41.4, 46.8 42.2
+       C 47.3 41.2, 46.6 40, 44.8 39.4
+       C 38.6 37.2, 36.2 32, 32 32 Z"
+    fill="#ffffff"
+    opacity="0.22"
+  />
+
+  <!-- Subtle flat nostrils -->
+  <circle cx="29.6" cy="37.2" r="0.75" fill="#bf360c" opacity="0.55"/>
+  <circle cx="34.4" cy="37.2" r="0.75" fill="#bf360c" opacity="0.55"/>
+</svg>

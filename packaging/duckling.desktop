@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Duckling
+GenericName=FTP, SFTP & S3 Client
+Comment=Fast FTP, SFTP and S3 rust client
+Exec=duckling %U
+Icon=duckling
+Terminal=false
+Categories=Network;FileTransfer;GTK;
+StartupNotify=true
+StartupWMClass=duckling

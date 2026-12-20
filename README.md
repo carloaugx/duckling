@@ -1,0 +1,123 @@
+<p align="center">
+  <img src="assets/duckling.svg" alt="Duckling icon" width="96" height="96" />
+</p>
+
+<h1 align="center">Duckling</h1>
+
+**Duckling** — a fast, lightweight, Linux-native **FTP, FTPS, SFTP, and S3 client** inspired by [Cyberduck](https://github.com/iterate-ch/cyberduck), written from scratch in **Rust** and packaged as a standalone **AppImage** (~6 MB, no JVM required).
+
+<p align="center">
+  <img src="assets/screenshots/app.png" alt="Duckling running on Linux" width="760" />
+</p>
+
+## Inspiration & Credits
+
+Duckling is inspired by the clean, distraction-free single-pane workflow of **[Cyberduck](https://github.com/iterate-ch/cyberduck)** (`https://github.com/iterate-ch/cyberduck`). Because Cyberduck does not ship an official Linux desktop GUI, Duckling was built from scratch in Rust to bring a simpler, faster, low-footprint remote file browser to Linux desktops.
+
+Duckling is an **independent open-source project** and is not affiliated with, endorsed by, or derived from the Cyberduck codebase (iterate GmbH). It does, however, support importing and exporting standard `.duck` (XML plist) bookmark files for convenience.
+
+This project was generated using the **[Antigravity](https://antigravity.google/)** AI development tool.
+
+## Features
+
+- **Clean single-pane desktop UI** — top toolbar with icon labels (*Open Connection*, *Bookmarks*, *Action*, *Refresh*, *Edit*, *Upload*, *Download*, *New Folder*, *Logs*, *Transfers*), drop-down connection sheet, live URL preview, and automatic Light / Dark theme
+- **Native Rust SFTP backend** — password authentication, SSH private keys (`ed25519`, `ecdsa`, `rsa-sha2-256` with passphrase), automatic `~/.ssh/id_*` discovery, and dedicated transfer channels so browsing stays responsive during uploads/downloads
+- **Native Rust FTP & FTPS (Explicit AUTH TLS)** — powered by `rustls` (no host OpenSSL version mismatches), passive mode with NAT workaround, anonymous login, and optional self-signed certificate acceptance
+- **Amazon S3 or S3 compatible (Object Storage)** — built-in presets for AWS S3, Cloudflare R2, and S3 Custom Endpoint (auto-detected when editing bookmarks); browse all buckets or a specific bucket, optional Path-Style addressing, clear S3 XML error reporting, proxy/HTTP2-safe `DELETE` & rename operations, and 1-click **presigned S3 URL** generation
+- **Quick Connect bar** — jump directly to `sftp://user@host:22/path`, `ftp://host`, `ftps://...`, or `s3://endpoint/bucket`
+- **Cyberduck `.duck` bookmark compatibility** — import and export standard `.duck` XML plist bookmarks (including S3 Path-Style via Cyberduck's `Custom` → `s3.bucket.virtualhost.disable` property, never exporting passwords) alongside local JSON bookmarks (`~/.config/duckling/bookmarks.json`)
+- **Activity Log drawer & persistent log file** — live side drawer (*Logs*, `Ctrl+L`) with unread error badge, color-coded entries, quick *File* / *Copy* / *Clear* buttons, and persistent rotating log file (`~/.config/duckling/duckling.log`, `0600`, auto-rotated at 2 MiB, never logging secrets or presigned tokens)
+- **Async transfer queue & Drag-and-Drop** — concurrent file and recursive folder transfers with live byte progress, transfer speed, and instant cancellation
+- **Live Edit (*Edit With External Editor*)** — downloads a remote file to a temp folder, opens it in your Linux default editor, watches for saves, and automatically re-uploads changes
+- **Tiny standalone AppImage (~6 MB)** — Gear Lever ready, with zero Node.js or Java runtime overhead
+- **Security-first design** — passwords, S3 secret keys, and SSH passphrases are stored in the Linux system keyring (GNOME Keyring / KWallet via `secret-tool`) with an automatic **AES-256-GCM encrypted local vault fallback** (`~/.config/duckling/secrets.enc`) and never written in plaintext to `bookmarks.json`; sensitive files are created directly with `0600` permissions (no TOCTOU window), SSH host keys are verified with TOFU (`known_hosts`), downloads/folder operations guard against path traversal, and Live Edit temp files use owner-only (`0600`) permissions with automatic cleanup
+
+## Modular Architecture
+
+The application embeds its lightweight webview UI directly into a single stripped Rust binary (`tao` + `wry` + `tokio`):
+
+- `src/main.rs` — Window lifecycle (`tao`), WebKitGTK view (`wry`), custom `app://` asset protocol, native file dialogs (`rfd`), drag-and-drop, and async JSON-RPC bridge
+- `src/models.rs` — Shared data models (`ConnectionProfile`, `Protocol`, `RemoteEntry`, `TransferItem`, `LiveEditItem`) and remote path helpers
+- `src/protocols/mod.rs` — Unified async `StorageClient` trait and connection factory
+- `src/protocols/sftp.rs` — Pure-Rust async SFTP backend (`russh` + `russh-sftp`)
+- `src/protocols/ftp.rs` — FTP and Explicit FTPS backend (`suppaftp` + `rustls`)
+- `src/protocols/s3.rs` — S3 & S3-compatible backend (`rust-s3` + `rustls`) with bucket listing, streaming transfers, and presigned URLs
+- `src/bookmarks.rs` — Persistent bookmark store (`0600` atomic writes), Quick Connect URL parser, and `.duck` XML plist importer/exporter
+- `src/keyring.rs` — Credential storage using Linux system keyring (`secret-tool`) with automatic AES-256-GCM encrypted local vault fallback (`~/.config/duckling/secrets.enc`)
+- `src/logger.rs` — Session activity ring buffer, real-time UI log emitter, and rotating persistent log file (`~/.config/duckling/duckling.log`)
+- `src/state.rs` — Session manager, concurrent recursive transfer queue, and Live Edit file watcher
+- `ui/` — Embedded single-pane interface (`index.html`, `styles.css`, `app.js`)
+- `packaging/` & `scripts/build-appimage.sh` — Freedesktop `.desktop`, AppStream metainfo, `AppRun`, and offline-capable AppImage builder
+
+### Keyboard Shortcuts
+
+| Shortcut          | Action                       |
+| ----------------- | ---------------------------- |
+| `Ctrl+O`          | Open Connection sheet        |
+| `Ctrl+B`          | Toggle Bookmarks / Browser   |
+| `Ctrl+F`          | Filter bookmarks or files    |
+| `Ctrl+L`          | Toggle Activity Log drawer   |
+| `Enter`           | Open folder or download file |
+| `Backspace`       | Go to parent folder          |
+| `F5` / `Ctrl+R`   | Refresh current folder       |
+| `F2`              | Rename selected item         |
+| `Del`             | Delete selected item         |
+| `Esc`             | Close modal or context menu  |
+
+---
+
+## 1. System Build Dependencies (Debian / Ubuntu)
+
+Install the Rust toolchain and native WebKitGTK / GTK3 development packages once before compiling:
+
+```bash
+sudo apt update
+sudo apt install -y \
+  libwebkit2gtk-4.1-dev \
+  libgtk-3-dev \
+  build-essential \
+  pkg-config \
+  librsvg2-bin \
+  appstream
+```
+
+---
+
+## 2. Development & Run from Source
+
+```bash
+cargo test                  # Run unit tests (.duck plist, Quick Connect, secret stripping & AES-GCM vault)
+cargo run                   # Launch Duckling in development mode
+cargo build --release       # Build optimized release binary at target/release/duckling
+```
+
+---
+
+## 3. Packaging: Linux AppImage
+
+### Build with the helper script (Recommended with Gear Lever)
+
+```bash
+./scripts/build-appimage.sh
+```
+
+Produces `Duckling-x86_64.AppImage` in the repository root.
+
+1. Make it executable and run it directly:
+   ```bash
+   chmod +x Duckling-x86_64.AppImage
+   ./Duckling-x86_64.AppImage
+   ```
+2. Or open the `.AppImage` with **Gear Lever** (*Right-click → Open With → Gear Lever*) and click **Move to the app menu** — it will appear in your launcher as **Duckling**.
+
+> **Tip (Wayland / Nvidia):** `AppRun` automatically sets `WEBKIT_DISABLE_DMABUF_RENDERER=1` when unset to prevent WebKitGTK rendering glitches across Wayland/Nvidia setups.
+
+---
+
+## Note on Scope vs Cyberduck
+
+Duckling intentionally stays smaller and simpler than Cyberduck. It focuses on the core everyday server & object-storage protocols (**SFTP, FTP, FTPS, Amazon S3 & S3-compatible providers**), fast native startup, and essential workflows (*Bookmarks*, *Quick Connect*, *Transfer Queue*, *Live Edit*). Enterprise cloud integrations from Cyberduck (such as Google Drive, Dropbox, OneDrive OAuth flows, or Cryptomator vaults) are outside the current scope.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

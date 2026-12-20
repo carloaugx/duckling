@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+HERE="$(dirname "$(readlink -f "${0}")")"
+export PATH="${HERE}/usr/bin:${PATH}"
+
+# Improve WebKitGTK compatibility across X11/Wayland GPU drivers when unset
+if [ -z "${WEBKIT_DISABLE_DMABUF_RENDERER:-}" ]; then
+  export WEBKIT_DISABLE_DMABUF_RENDERER=1
+fi
+
+exec "${HERE}/usr/bin/duckling" "$@"

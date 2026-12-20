@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.carloaugx.duckling</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Duckling</name>
+  <summary>Fast FTP, SFTP and S3 rust client</summary>
+  <developer id="io.github.carloaugx">
+    <name>Carlo</name>
+  </developer>
+  <description>
+    <p>
+      Duckling is a fast, lightweight Rust desktop client for SFTP, FTP, FTPS, and Amazon S3 / S3-compatible storage on Linux, featuring a clean single-pane interface inspired by Cyberduck, native .duck bookmark compatibility, and Live Edit.
+    </p>
+  </description>
+  <url type="homepage">https://github.com/carloaugx/duckling</url>
+  <launchable type="desktop-id">io.github.carloaugx.duckling.desktop</launchable>
+  <provides>
+    <binary>duckling</binary>
+  </provides>
+  <content_rating type="oars-1.1" />
+</component>
