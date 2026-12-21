@@ -1,3 +1,4 @@
+pub mod azure;
 pub mod ftp;
 pub mod s3;
 pub mod sftp;
@@ -63,6 +64,10 @@ pub async fn connect_client(profile: &ConnectionProfile) -> Result<Arc<dyn Stora
         }
         Protocol::S3 => {
             let client = s3::S3Storage::connect(profile.clone()).await?;
+            Ok(Arc::new(client))
+        }
+        Protocol::Azure => {
+            let client = azure::AzureBlobStorage::connect(profile.clone()).await?;
             Ok(Arc::new(client))
         }
     }

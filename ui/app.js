@@ -240,12 +240,13 @@
     container.innerHTML = filtered
       .map((b) => {
         const proto = (b.protocol || "sftp").toLowerCase();
+        const protoBadge = proto === "azure" ? "BLOB" : proto.toUpperCase();
         const selected = b.id === state.selectedBookmarkId ? "selected" : "";
-        const label = b.nickname && b.nickname.trim() ? b.nickname : `${b.host} (${proto.toUpperCase()})`;
+        const label = b.nickname && b.nickname.trim() ? b.nickname : `${b.host} (${protoBadge})`;
         const urlPreview = buildProfileUrl(b);
         return `
           <div class="bookmark-card ${selected}" data-bm-id="${escapeHtml(b.id)}">
-            <div class="proto-badge ${escapeHtml(proto)}">${escapeHtml(proto.toUpperCase())}</div>
+            <div class="proto-badge ${escapeHtml(proto)}">${escapeHtml(protoBadge)}</div>
             <div class="bookmark-meta">
               <div class="bookmark-title">${escapeHtml(label)}</div>
               <div class="bookmark-url">${escapeHtml(urlPreview)}</div>
@@ -669,6 +670,11 @@
       const b = p.bucket ? `/${p.bucket}` : "";
       return `s3://${host}${b}${path}`;
     }
+    if (proto === "azure") {
+      const host = p.host || (p.username ? `${p.username}.blob.core.windows.net` : "account.blob.core.windows.net");
+      const c = p.bucket ? `/${p.bucket}` : "";
+      return `azure://${host}${c}${path}`;
+    }
     const user = p.anonymous ? "anonymous@" : p.username ? `${p.username}@` : "";
     const defPort = proto === "sftp" ? 22 : 21;
     const port = p.port && Number(p.port) !== defPort ? `:${p.port}` : "";
@@ -682,7 +688,7 @@
       nickname: $("f-nickname").value.trim(),
       protocol,
       host: $("f-host").value.trim(),
-      port: Number($("f-port").value) || (protocol === "sftp" ? 22 : protocol === "s3" ? 443 : 21),
+      port: Number($("f-port").value) || (protocol === "sftp" ? 22 : protocol === "s3" || protocol === "azure" ? 443 : 21),
       username: $("f-username").value.trim(),
       password: $("f-password").value ? $("f-password").value : null,
       private_key_path: $("f-ssh-key").value.trim() || null,
@@ -699,7 +705,6 @@
   function detectS3Preset(host) {
     const h = (host || "").trim().toLowerCase();
     if (!h || h === "s3.amazonaws.com" || h.endsWith(".amazonaws.com")) return "aws";
-    if (h.includes("r2.cloudflarestorage.com")) return "r2";
     return "custom";
   }
 
@@ -709,9 +714,10 @@
     const isFtp = proto === "ftp" || proto === "ftps";
     const isFtps = proto === "ftps";
     const isS3 = proto === "s3";
+    const isAzure = proto === "azure";
 
     if (resetPort) {
-      $("f-port").value = isSftp ? 22 : isS3 ? 443 : 21;
+      $("f-port").value = isSftp ? 22 : isS3 || isAzure ? 443 : 21;
       if (isS3 && !$("f-host").value) {
         $("f-host").value = "s3.amazonaws.com";
       } else if (!isS3 && $("f-host").value === "s3.amazonaws.com") {
@@ -725,17 +731,39 @@
     }
 
     $("s3-presets-row").classList.toggle("hidden", !isS3);
-    $("row-s3-extra").classList.toggle("hidden", !isS3);
+    $("row-s3-extra").classList.toggle("hidden", !isS3 && !isAzure);
+    $("field-region").classList.toggle("hidden", !isS3);
     $("row-s3-pathstyle").classList.toggle("hidden", !isS3);
     $("row-ssh-key").classList.toggle("hidden", !isSftp);
     $("row-anon").classList.toggle("hidden", !isFtp);
     $("row-ftps-cert").classList.toggle("hidden", !isFtps);
 
-    $("lbl-host").textContent = isS3 ? "S3 Endpoint" : "Server";
-    $("lbl-user").textContent = isS3 ? "Access Key ID" : "Username";
-    $("lbl-pass").textContent = isS3 ? "Secret Access Key" : "Password";
-    $("f-host").placeholder = isS3 ? "e.g. s3.amazonaws.com" : "e.g. sftp.example.com";
-    $("f-username").placeholder = isS3 ? "AKIA..." : "ubuntu";
+    $("lbl-host").textContent = isS3 ? "S3 Endpoint" : isAzure ? "Blob Endpoint" : "Server";
+    $("lbl-bucket").textContent = isAzure
+      ? "Container (optional: leave empty to list all)"
+      : "Bucket (optional: leave empty to list all)";
+    $("f-bucket").placeholder = isAzure ? "my-container" : "my-bucket";
+    $("lbl-user").textContent = isS3
+      ? "Access Key ID"
+      : isAzure
+      ? "Storage Account Name"
+      : "Username";
+    $("lbl-pass").textContent = isS3
+      ? "Secret Access Key"
+      : isAzure
+      ? "Access Key or SAS Token"
+      : "Password";
+    $("f-host").placeholder = isS3
+      ? "e.g. s3.amazonaws.com"
+      : isAzure
+      ? "e.g. myaccount.blob.core.windows.net"
+      : "e.g. sftp.example.com";
+    $("f-username").placeholder = isS3
+      ? "AKIA..."
+      : isAzure
+      ? "myaccount (optional if in endpoint)"
+      : "ubuntu";
+    $("f-password").placeholder = isAzure ? "Base64 Access Key or ?sv=..." : "••••••••";
 
     const anon = isFtp && $("f-anonymous").checked;
     $("f-username").disabled = anon;
@@ -768,7 +796,7 @@
     $("f-protocol").value = p.protocol || "sftp";
     $("f-host").value = p.host || (p.protocol === "s3" ? "s3.amazonaws.com" : "");
     $("f-s3-preset").value = detectS3Preset($("f-host").value);
-    $("f-port").value = p.port || (p.protocol === "sftp" ? 22 : p.protocol === "s3" ? 443 : 21);
+    $("f-port").value = p.port || (p.protocol === "sftp" ? 22 : p.protocol === "s3" || p.protocol === "azure" ? 443 : 21);
     $("f-username").value = p.username || "";
     $("f-password").value = p.password || "";
     $("f-ssh-key").value = p.private_key_path || "";
@@ -785,9 +813,37 @@
     $("row-save-bm").classList.toggle("hidden", isBookmarkOnly);
     $("btn-submit-sheet").textContent = isBookmarkOnly ? "Save Bookmark" : "Connect";
 
+    setTestConnStatus(null);
     syncSheetProtocolFields(false);
     $("conn-sheet-backdrop").classList.remove("hidden");
     setTimeout(() => $("f-host").focus(), 20);
+  }
+
+  function setTestConnStatus(kind, text = "", tooltip = "") {
+    const wrap = $("test-conn-status");
+    const dot = $("test-conn-dot");
+    const lbl = $("test-conn-text");
+    if (!kind) {
+      wrap.classList.add("hidden");
+      wrap.classList.remove("success", "failed");
+      dot.classList.remove("online", "busy", "error");
+      lbl.textContent = "";
+      wrap.title = "";
+      return;
+    }
+    wrap.classList.remove("hidden", "success", "failed");
+    dot.classList.remove("online", "busy", "error");
+    if (kind === "testing") {
+      dot.classList.add("busy");
+    } else if (kind === "success") {
+      wrap.classList.add("success");
+      dot.classList.add("online");
+    } else if (kind === "failed") {
+      wrap.classList.add("failed");
+      dot.classList.add("error");
+    }
+    lbl.textContent = text;
+    wrap.title = tooltip || text;
   }
 
   function closeConnectionSheet() {
@@ -804,6 +860,8 @@
     const hasEntry = Boolean(entry);
     const isFile = hasEntry && entry.kind !== "directory";
     const isS3 = state.session.profile && state.session.profile.protocol === "s3";
+    const isAzure = state.session.profile && state.session.profile.protocol === "azure";
+    const isObjectStorage = isS3 || isAzure;
 
     menu.innerHTML = `
       <button class="ctx-item" data-ctx="open" ${!hasEntry ? "disabled" : ""}>
@@ -831,11 +889,11 @@
         <span>Rename…</span>
         <span class="ctx-kbd">F2</span>
       </button>
-      <button class="ctx-item" data-ctx="chmod" ${!hasEntry || isS3 ? "disabled" : ""}>
+      <button class="ctx-item" data-ctx="chmod" ${!hasEntry || isObjectStorage ? "disabled" : ""}>
         <span>UNIX Permissions (chmod)…</span>
       </button>
       <button class="ctx-item" data-ctx="url" ${!hasEntry ? "disabled" : ""}>
-        <span>${isS3 ? "Copy Presigned S3 URL (1h)" : "Copy URL"}</span>
+        <span>${isS3 ? "Copy Presigned S3 URL (1h)" : isAzure ? "Copy Shared SAS URL (1h)" : "Copy URL"}</span>
       </button>
       <div class="ctx-sep"></div>
       <button class="ctx-item danger" data-ctx="delete" ${!hasEntry ? "disabled" : ""}>
@@ -942,6 +1000,26 @@
   $("btn-new-bookmark").addEventListener("click", () => openConnectionSheet("bookmark"));
   $("btn-cancel-sheet").addEventListener("click", closeConnectionSheet);
 
+  $("btn-test-conn").addEventListener("click", async () => {
+    const btn = $("btn-test-conn");
+    const profile = readFormProfile();
+    btn.disabled = true;
+    setTestConnStatus("testing", "Testing...");
+    try {
+      const res = await rpc("test_connection", { profile });
+      const items = res && typeof res.items === "number" ? ` (${res.items} items)` : "";
+      setTestConnStatus("success", "Success", `Connection verified${items}`);
+    } catch (err) {
+      const msg = err && err.message ? err.message : "Connection failed";
+      setTestConnStatus("failed", "Failed", msg);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $("conn-form").addEventListener("input", () => setTestConnStatus(null));
+  $("conn-form").addEventListener("change", () => setTestConnStatus(null));
+
   $("f-protocol").addEventListener("change", () => syncSheetProtocolFields(true));
   $("f-s3-preset").addEventListener("change", () => {
     const val = $("f-s3-preset").value;
@@ -949,14 +1027,9 @@
       $("f-host").value = "s3.amazonaws.com";
       $("f-port").value = 443;
       $("f-path-style").checked = false;
-    } else if (val === "r2") {
-      $("f-host").value = "<account-id>.r2.cloudflarestorage.com";
-      $("f-region").value = "auto";
-      $("f-port").value = 443;
-      $("f-path-style").checked = true;
     } else if (val === "custom") {
       const curHost = $("f-host").value.trim();
-      if (curHost === "s3.amazonaws.com" || curHost.includes("r2.cloudflarestorage.com")) {
+      if (curHost === "s3.amazonaws.com") {
         $("f-host").value = "";
       }
       $("f-port").value = 443;

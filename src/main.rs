@@ -103,6 +103,13 @@ async fn dispatch_rpc(core: &Arc<AppCore>, cmd: &str, args: Value) -> Result<Val
             }))
         }
 
+        "test_connection" => {
+            let profile: ConnectionProfile =
+                serde_json::from_value(args.get("profile").cloned().unwrap_or(Value::Null))?;
+            let count = core.test_connection(profile).await?;
+            Ok(json!({ "ok": true, "items": count }))
+        }
+
         "quick_connect" => {
             let raw_url = args
                 .get("url")

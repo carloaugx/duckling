@@ -156,6 +156,43 @@ impl AppCore {
         Ok(self.snapshot().await)
     }
 
+    pub async fn test_connection(&self, mut profile: ConnectionProfile) -> Result<usize> {
+        if profile.port == 0 {
+            profile.port = profile.protocol.default_port();
+        }
+        let url_label = profile.connection_url();
+        self.logger
+            .log("INFO", "TEST", format!("Testing connection to {url_label}..."));
+
+        let client = match connect_client(&profile).await {
+            Ok(c) => c,
+            Err(e) => {
+                self.logger
+                    .log("ERROR", "TEST", format!("Test connection to {url_label} failed: {e:#}"));
+                return Err(e);
+            }
+        };
+        let start_dir = client.initial_dir().await?;
+        let entries = match client.list_dir(&start_dir).await {
+            Ok(e) => e,
+            Err(err) => {
+                self.logger.log(
+                    "ERROR",
+                    "TEST",
+                    format!("Test listing '{start_dir}' on {url_label} failed: {err:#}"),
+                );
+                return Err(err);
+            }
+        };
+
+        self.logger.log(
+            "OK",
+            "TEST",
+            format!("Test connection to {url_label} succeeded ({} items)", entries.len()),
+        );
+        Ok(entries.len())
+    }
+
     pub async fn disconnect(&self) -> SessionSnapshot {
         // Stop any active Live Edit watchers for the closing session
         {

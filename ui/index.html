@@ -120,7 +120,7 @@
           id="quick-connect-input"
           class="quick-input"
           type="text"
-          placeholder="Quick Connect: sftp://user@server:22/path  •  ftp://host  •  s3://endpoint/bucket"
+          placeholder="Quick Connect: sftp://user@server:22/path  •  ftp://host  •  s3://endpoint/bucket  •  azure://account.blob.core.windows.net/container"
         />
         <button type="submit" class="small-btn primary">Connect</button>
       </form>
@@ -236,15 +236,15 @@
             <option value="sftp">SFTP (SSH File Transfer Protocol)</option>
             <option value="ftp">FTP (File Transfer Protocol)</option>
             <option value="ftps">FTP-SSL (Explicit AUTH TLS)</option>
-            <option value="s3">Amazon S3 or S3 compatible (Object Storage)</option>
+            <option value="s3">Amazon S3 or compatible (Object Storage)</option>
+            <option value="azure">Azure Blob (Object Storage)</option>
           </select>
         </div>
 
         <div id="s3-presets-row" class="field hidden">
           <label for="f-s3-preset">S3 Provider Preset</label>
           <select id="f-s3-preset">
-            <option value="aws">Amazon S3 (s3.amazonaws.com)</option>
-            <option value="r2">Cloudflare R2 (&lt;account&gt;.r2.cloudflarestorage.com)</option>
+            <option value="aws">Amazon S3</option>
             <option value="custom">S3 Custom Endpoint</option>
           </select>
         </div>
@@ -262,10 +262,10 @@
 
         <div id="row-s3-extra" class="form-row hidden">
           <div class="field">
-            <label for="f-bucket">Bucket (optional: leave empty to list all)</label>
+            <label id="lbl-bucket" for="f-bucket">Bucket (optional: leave empty to list all)</label>
             <input id="f-bucket" type="text" placeholder="my-bucket" />
           </div>
-          <div class="field">
+          <div id="field-region" class="field">
             <label for="f-region">Region</label>
             <input id="f-region" type="text" value="eu-central-1" placeholder="eu-central-1" />
           </div>
@@ -338,7 +338,12 @@
         </div>
 
         <div class="sheet-footer">
+          <div id="test-conn-status" class="test-conn-status hidden">
+            <span id="test-conn-dot" class="status-dot"></span>
+            <span id="test-conn-text"></span>
+          </div>
           <button type="button" id="btn-cancel-sheet" class="small-btn">Cancel</button>
+          <button type="button" id="btn-test-conn" class="small-btn">Test</button>
           <button type="submit" id="btn-submit-sheet" class="small-btn primary">Connect</button>
         </div>
       </form>

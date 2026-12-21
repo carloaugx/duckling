@@ -4,7 +4,7 @@
 
 <h1 align="center">Duckling</h1>
 
-**Duckling** — a fast, lightweight, Linux-native **FTP, FTPS, SFTP, and S3 client** inspired by [Cyberduck](https://github.com/iterate-ch/cyberduck), written from scratch in **Rust** and packaged as a standalone **AppImage** (~6 MB, no JVM required).
+**Duckling** — a fast, lightweight, Linux-native **FTP, FTPS, SFTP, S3, and Azure Blob client** inspired by [Cyberduck](https://github.com/iterate-ch/cyberduck), written from scratch in **Rust** and packaged as a standalone **AppImage** (~6 MB, no JVM required).
 
 <p align="center">
   <img src="assets/screenshots/app.png" alt="Duckling running on Linux" width="760" />
@@ -20,11 +20,12 @@ This project was generated using the **[Antigravity](https://antigravity.google/
 
 ## Features
 
-- **Clean single-pane desktop UI** — top toolbar with icon labels (*Open Connection*, *Bookmarks*, *Action*, *Refresh*, *Edit*, *Upload*, *Download*, *New Folder*, *Logs*, *Transfers*), drop-down connection sheet, live URL preview, and automatic Light / Dark theme
+- **Clean single-pane desktop UI** — top toolbar with icon labels (*Open Connection*, *Bookmarks*, *Action*, *Refresh*, *Edit*, *Upload*, *Download*, *New Folder*, *Logs*, *Transfers*), drop-down connection sheet with inline **Test** connection check, live URL preview, and automatic Light / Dark theme
 - **Native Rust SFTP backend** — password authentication, SSH private keys (`ed25519`, `ecdsa`, `rsa-sha2-256` with passphrase), automatic `~/.ssh/id_*` discovery, and dedicated transfer channels so browsing stays responsive during uploads/downloads
 - **Native Rust FTP & FTPS (Explicit AUTH TLS)** — powered by `rustls` (no host OpenSSL version mismatches), passive mode with NAT workaround, anonymous login, and optional self-signed certificate acceptance
-- **Amazon S3 or S3 compatible (Object Storage)** — built-in presets for AWS S3, Cloudflare R2, and S3 Custom Endpoint (auto-detected when editing bookmarks); browse all buckets or a specific bucket, optional Path-Style addressing, clear S3 XML error reporting, proxy/HTTP2-safe `DELETE` & rename operations, and 1-click **presigned S3 URL** generation
-- **Quick Connect bar** — jump directly to `sftp://user@host:22/path`, `ftp://host`, `ftps://...`, or `s3://endpoint/bucket`
+- **Amazon S3 or compatible (Object Storage)** — built-in presets for AWS S3 and S3 Custom Endpoint (Cloudflare R2, MinIO, Garage, Ceph, etc., auto-detected when editing bookmarks); browse all buckets or a specific bucket, optional Path-Style addressing, clear S3 XML error reporting, proxy/HTTP2-safe `DELETE` & rename operations, and 1-click **presigned S3 URL** generation
+- **Azure Blob (Object Storage)** — pure-Rust Azure Blob REST client supporting both **Access Key (SharedKey)** and **SAS Token** authentication, container & virtual-folder browsing, streaming downloads, chunked `PutBlock` uploads (> 64 MiB), server-side rename, and 1-click **Shared SAS URL (1h)** generation
+- **Quick Connect bar** — jump directly to `sftp://user@host:22/path`, `ftp://host`, `ftps://...`, `s3://endpoint/bucket`, or `azure://account.blob.core.windows.net/container`
 - **Cyberduck `.duck` bookmark compatibility** — import and export standard `.duck` XML plist bookmarks (including S3 Path-Style via Cyberduck's `Custom` → `s3.bucket.virtualhost.disable` property, never exporting passwords) alongside local JSON bookmarks (`~/.config/duckling/bookmarks.json`)
 - **Activity Log drawer & persistent log file** — live side drawer (*Logs*, `Ctrl+L`) with unread error badge, color-coded entries, quick *File* / *Copy* / *Clear* buttons, and persistent rotating log file (`~/.config/duckling/duckling.log`, `0600`, auto-rotated at 2 MiB, never logging secrets or presigned tokens)
 - **Async transfer queue & Drag-and-Drop** — concurrent file and recursive folder transfers with live byte progress, transfer speed, and instant cancellation
@@ -42,6 +43,7 @@ The application embeds its lightweight webview UI directly into a single strippe
 - `src/protocols/sftp.rs` — Pure-Rust async SFTP backend (`russh` + `russh-sftp`)
 - `src/protocols/ftp.rs` — FTP and Explicit FTPS backend (`suppaftp` + `rustls`)
 - `src/protocols/s3.rs` — S3 & S3-compatible backend (`rust-s3` + `rustls`) with bucket listing, streaming transfers, and presigned URLs
+- `src/protocols/azure.rs` — Pure-Rust Azure Blob Storage REST backend (`hyper` + `rustls`) with SharedKey & SAS Token auth, chunked uploads, and SAS URL generation
 - `src/bookmarks.rs` — Persistent bookmark store (`0600` atomic writes), Quick Connect URL parser, and `.duck` XML plist importer/exporter
 - `src/keyring.rs` — Credential storage using Linux system keyring (`secret-tool`) with automatic AES-256-GCM encrypted local vault fallback (`~/.config/duckling/secrets.enc`)
 - `src/logger.rs` — Session activity ring buffer, real-time UI log emitter, and rotating persistent log file (`~/.config/duckling/duckling.log`)
@@ -86,7 +88,7 @@ sudo apt install -y \
 ## 2. Development & Run from Source
 
 ```bash
-cargo test                  # Run unit tests (.duck plist, Quick Connect, secret stripping & AES-GCM vault)
+cargo test                  # Run unit tests (.duck plist, Quick Connect, Azure Blob, secret stripping & AES-GCM vault)
 cargo run                   # Launch Duckling in development mode
 cargo build --release       # Build optimized release binary at target/release/duckling
 ```
@@ -116,7 +118,7 @@ Produces `Duckling-x86_64.AppImage` in the repository root.
 
 ## Note on Scope vs Cyberduck
 
-Duckling intentionally stays smaller and simpler than Cyberduck. It focuses on the core everyday server & object-storage protocols (**SFTP, FTP, FTPS, Amazon S3 & S3-compatible providers**), fast native startup, and essential workflows (*Bookmarks*, *Quick Connect*, *Transfer Queue*, *Live Edit*). Enterprise cloud integrations from Cyberduck (such as Google Drive, Dropbox, OneDrive OAuth flows, or Cryptomator vaults) are outside the current scope.
+Duckling intentionally stays smaller and simpler than Cyberduck. It focuses on the core everyday server & object-storage protocols (**SFTP, FTP, FTPS, Amazon S3 & S3-compatible providers, Azure Blob Storage**), fast native startup, and essential workflows (*Bookmarks*, *Quick Connect*, *Transfer Queue*, *Live Edit*, *Activity Log*). Enterprise cloud integrations from Cyberduck (such as Google Drive, Dropbox, OneDrive OAuth flows, or Cryptomator vaults) are outside the current scope.
 
 ## License
 

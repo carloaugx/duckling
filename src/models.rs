@@ -8,6 +8,7 @@ pub enum Protocol {
     Ftp,
     Ftps,
     S3,
+    Azure,
 }
 
 impl Protocol {
@@ -15,7 +16,7 @@ impl Protocol {
         match self {
             Protocol::Sftp => 22,
             Protocol::Ftp | Protocol::Ftps => 21,
-            Protocol::S3 => 443,
+            Protocol::S3 | Protocol::Azure => 443,
         }
     }
 
@@ -25,6 +26,7 @@ impl Protocol {
             Protocol::Ftp => "ftp",
             Protocol::Ftps => "ftps",
             Protocol::S3 => "s3",
+            Protocol::Azure => "azure",
         }
     }
 
@@ -34,7 +36,8 @@ impl Protocol {
             Protocol::Sftp => "SFTP (SSH File Transfer Protocol)",
             Protocol::Ftp => "FTP (File Transfer Protocol)",
             Protocol::Ftps => "FTP-SSL (Explicit AUTH TLS)",
-            Protocol::S3 => "Amazon S3 or S3 compatible (Object Storage)",
+            Protocol::S3 => "Amazon S3 or compatible (Object Storage)",
+            Protocol::Azure => "Azure Blob (Object Storage)",
         }
     }
 
@@ -44,6 +47,7 @@ impl Protocol {
             "ftp" => Some(Protocol::Ftp),
             "ftps" | "ftp-ssl" | "ftpes" => Some(Protocol::Ftps),
             "s3" => Some(Protocol::S3),
+            "azure" | "az" | "azureblob" | "wasb" | "wasbs" => Some(Protocol::Azure),
             _ => None,
         }
     }
@@ -105,6 +109,20 @@ impl ConnectionProfile {
                     format!("{bucket} ({})", self.host)
                 }
             }
+            Protocol::Azure => {
+                let container = self.bucket.as_deref().filter(|s| !s.is_empty());
+                let acct = if !self.username.trim().is_empty() {
+                    self.username.trim()
+                } else if !self.host.trim().is_empty() {
+                    self.host.trim().split('.').next().unwrap_or(self.host.trim())
+                } else {
+                    "azure"
+                };
+                match container {
+                    Some(c) => format!("{c} ({acct}) – Azure"),
+                    None => format!("{acct} – Azure Blob"),
+                }
+            }
             _ => {
                 if self.username.trim().is_empty() {
                     format!("{} – {}", self.host, self.protocol.scheme().to_uppercase())
@@ -129,6 +147,23 @@ impl ConnectionProfile {
                     format!("s3://{host}{path}")
                 } else {
                     format!("s3://{host}/{bucket}{path}")
+                }
+            }
+            Protocol::Azure => {
+                let container = self.bucket.as_deref().unwrap_or("");
+                let host = if self.host.trim().is_empty() {
+                    if !self.username.trim().is_empty() {
+                        format!("{}.blob.core.windows.net", self.username.trim())
+                    } else {
+                        "account.blob.core.windows.net".to_string()
+                    }
+                } else {
+                    self.host.trim().to_string()
+                };
+                if container.is_empty() {
+                    format!("azure://{host}{path}")
+                } else {
+                    format!("azure://{host}/{container}{path}")
                 }
             }
             _ => {

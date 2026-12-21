@@ -184,7 +184,7 @@ pub fn parse_quick_connect(input: &str) -> Result<ConnectionProfile> {
 
     let protocol = Protocol::from_duck_str(parsed.scheme()).ok_or_else(|| {
         anyhow!(
-            "Unsupported protocol '{}' (use sftp, ftp, ftps, or s3)",
+            "Unsupported protocol '{}' (use sftp, ftp, ftps, s3, or azure)",
             parsed.scheme()
         )
     })?;
@@ -215,7 +215,7 @@ pub fn parse_quick_connect(input: &str) -> Result<ConnectionProfile> {
         ..ConnectionProfile::default()
     };
 
-    if protocol == Protocol::S3 {
+    if matches!(protocol, Protocol::S3 | Protocol::Azure) {
         let trimmed_path = raw_path.trim_start_matches('/');
         if !trimmed_path.is_empty() {
             if let Some((b, rest)) = trimmed_path.split_once('/') {
@@ -224,6 +224,11 @@ pub fn parse_quick_connect(input: &str) -> Result<ConnectionProfile> {
             } else {
                 profile.bucket = Some(trimmed_path.to_string());
                 profile.remote_path = "/".to_string();
+            }
+        }
+        if protocol == Protocol::Azure && profile.password.is_none() {
+            if let Some(q) = parsed.query().filter(|s| !s.is_empty()) {
+                profile.password = Some(format!("?{q}"));
             }
         }
     }
@@ -274,7 +279,7 @@ pub fn parse_duck_plist_value(val: &Value) -> Result<ConnectionProfile> {
 
     let proto_raw = get_str("Protocol").unwrap_or_else(|| "sftp".to_string());
     let protocol = Protocol::from_duck_str(&proto_raw).ok_or_else(|| {
-        anyhow!("Cyberduck protocol '{proto_raw}' is not supported (supported: SFTP, FTP, FTPS, S3)")
+        anyhow!("Cyberduck protocol '{proto_raw}' is not supported (supported: SFTP, FTP, FTPS, S3, Azure)")
     })?;
 
     let host = get_str("Hostname").unwrap_or_default();
@@ -289,7 +294,7 @@ pub fn parse_duck_plist_value(val: &Value) -> Result<ConnectionProfile> {
     let raw_path = get_str("Path").unwrap_or_else(|| "/".to_string());
     let private_key_path = get_str("Private Key File").filter(|s| !s.is_empty());
 
-    let (bucket, remote_path) = if protocol == Protocol::S3 {
+    let (bucket, remote_path) = if matches!(protocol, Protocol::S3 | Protocol::Azure) {
         let norm = normalize_remote_path(&raw_path);
         let trimmed = norm.trim_start_matches('/');
         if trimmed.is_empty() {
@@ -404,7 +409,7 @@ pub fn to_duck_plist_value(profile: &ConnectionProfile) -> Value {
         );
     }
 
-    let duck_path = if profile.protocol == Protocol::S3 {
+    let duck_path = if matches!(profile.protocol, Protocol::S3 | Protocol::Azure) {
         if let Some(ref b) = profile.bucket.as_ref().filter(|s| !s.is_empty()) {
             let sub = normalize_remote_path(&profile.remote_path);
             if sub == "/" {
@@ -497,6 +502,28 @@ mod tests {
     }
 
     #[test]
+    fn test_duck_plist_roundtrip_azure() {
+        let original = ConnectionProfile {
+            id: "test-uuid-azure".to_string(),
+            nickname: "Azure Archive".to_string(),
+            protocol: Protocol::Azure,
+            host: "myacct.blob.core.windows.net".to_string(),
+            port: 443,
+            username: "myacct".to_string(),
+            bucket: Some("backups".to_string()),
+            remote_path: "/daily/2026".to_string(),
+            ..ConnectionProfile::default()
+        };
+
+        let plist_val = to_duck_plist_value(&original);
+        let restored = parse_duck_plist_value(&plist_val).expect("should parse Azure .duck");
+        assert_eq!(restored.protocol, Protocol::Azure);
+        assert_eq!(restored.host, "myacct.blob.core.windows.net");
+        assert_eq!(restored.bucket.as_deref(), Some("backups"));
+        assert_eq!(restored.remote_path, "/daily/2026");
+    }
+
+    #[test]
     fn test_quick_connect_parsing() {
         let p = parse_quick_connect("sftp://carlo@192.168.1.20:2222/home/carlo")
             .expect("valid sftp url");
@@ -513,6 +540,14 @@ mod tests {
         assert_eq!(s3p.port, 9000);
         assert_eq!(s3p.bucket.as_deref(), Some("test-bucket"));
         assert_eq!(s3p.remote_path, "/docs");
+
+        let azp = parse_quick_connect("azure://myacct.blob.core.windows.net/media/photos")
+            .expect("valid azure url");
+        assert_eq!(azp.protocol, Protocol::Azure);
+        assert_eq!(azp.host, "myacct.blob.core.windows.net");
+        assert_eq!(azp.port, 443);
+        assert_eq!(azp.bucket.as_deref(), Some("media"));
+        assert_eq!(azp.remote_path, "/photos");
     }
 
     #[test]
