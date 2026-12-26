@@ -4,7 +4,7 @@
 
 <h1 align="center">Duckling</h1>
 
-**Duckling** — a fast, lightweight, Linux-native **FTP, FTPS, SFTP, S3, and Azure Blob client** inspired by [Cyberduck](https://github.com/iterate-ch/cyberduck), written from scratch in **Rust** and packaged as a standalone **AppImage** (~6 MB, no JVM required).
+**Duckling** — a fast, lightweight, Linux-native **FTP, FTPS, SFTP, Amazon S3, and Azure Blob client** inspired by [Cyberduck](https://github.com/iterate-ch/cyberduck), written from scratch in **Rust** and packaged as a standalone **AppImage** (~6 MB, no JVM required).
 
 <p align="center">
   <img src="assets/screenshots/app.png" alt="Duckling running on Linux" width="760" />
