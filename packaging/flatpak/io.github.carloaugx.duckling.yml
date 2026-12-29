@@ -31,9 +31,8 @@ modules:
       - install -Dm644 packaging/io.github.carloaugx.duckling.metainfo.xml /app/share/metainfo/io.github.carloaugx.duckling.metainfo.xml
       - install -Dm644 assets/duckling.svg /app/share/icons/hicolor/scalable/apps/io.github.carloaugx.duckling.svg
     sources:
-      # Update tag and commit to the release tag containing this Flatpak metadata before submitting to Flathub
       - type: git
         url: https://github.com/carloaugx/duckling.git
-        tag: v0.2.0
-        commit: b09ddd072874ae29fec8220f36c983ef96322c25
+        tag: v0.3.0
+        commit: 50e94605d06957debe85752fb9fcd7ffb852bdd9
       - cargo-sources.json
