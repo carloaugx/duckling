@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Duckling
+GenericName=FTP, SFTP, S3 & Azure Blob Client
+Comment=Fast FTP, FTPS, SFTP, S3 and Azure Blob client
+Exec=duckling %U
+Icon=io.github.carloaugx.duckling
+Terminal=false
+Categories=Network;FileTransfer;GTK;
+Keywords=ftp;ftps;sftp;ssh;s3;azure;blob;cloud;storage;transfer;cyberduck;
+StartupNotify=true
+StartupWMClass=duckling

@@ -88,6 +88,13 @@ async fn dispatch_rpc(core: &Arc<AppCore>, cmd: &str, args: Value) -> Result<Val
             Ok(Value::String(path.to_string_lossy().to_string()))
         }
 
+        "open_github" => {
+            const REPO_URL: &str = "https://github.com/carloaugx/duckling";
+            open::that_detached(REPO_URL)
+                .map_err(|e| anyhow!("Failed to open GitHub repository: {e}"))?;
+            Ok(Value::String(REPO_URL.to_string()))
+        }
+
         "connect" => {
             let profile: ConnectionProfile =
                 serde_json::from_value(args.get("profile").cloned().unwrap_or(Value::Null))?;

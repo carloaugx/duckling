@@ -1,8 +1,8 @@
 [package]
 name = "duckling"
-version = "0.1.0"
+version = "0.3.0"
 edition = "2021"
-description = "Fast, lightweight Linux FTP/FTPS, SFTP, and S3 client inspired by Cyberduck"
+description = "Fast, lightweight Linux FTP/FTPS, SFTP, S3, and Azure Blob client inspired by Cyberduck"
 license = "MIT"
 
 [dependencies]

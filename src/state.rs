@@ -805,7 +805,13 @@ impl AppCore {
         let file_name = sanitize_local_filename(raw_name)?;
 
         let edit_id = Uuid::new_v4().to_string();
-        let base_tmp = std::env::temp_dir().join("duckling-edit");
+        let base_tmp = if std::env::var_os("FLATPAK_ID").is_some() {
+            dirs::cache_dir()
+                .unwrap_or_else(std::env::temp_dir)
+                .join("duckling-edit")
+        } else {
+            std::env::temp_dir().join("duckling-edit")
+        };
         let temp_dir = base_tmp.join(&edit_id[..8]);
         tokio::fs::create_dir_all(&temp_dir).await?;
         set_restrictive_perms(&base_tmp, 0o700);

@@ -2,5 +2,10 @@
 /vendor
 /.cargo
 /*.AppImage
+/*.flatpak
 /AppDir
+/.flatpak-builder
+/flatpak-build
+/flatpak-repo
+
 /packaging/runtime-*

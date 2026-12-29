@@ -4,7 +4,7 @@
 
 <h1 align="center">Duckling</h1>
 
-**Duckling** — a fast, lightweight, Linux-native **FTP, FTPS, SFTP, Amazon S3, and Azure Blob client** inspired by [Cyberduck](https://github.com/iterate-ch/cyberduck), written from scratch in **Rust** and packaged as a standalone **AppImage** (~6 MB, no JVM required).
+**Duckling** — a fast, lightweight, Linux-native **FTP, FTPS, SFTP, Amazon S3, and Azure Blob client** inspired by [Cyberduck](https://github.com/iterate-ch/cyberduck), written from scratch in **Rust** and packaged for Linux as **Flatpak** (Flathub-ready) and **AppImage** (~6 MB, no JVM required).
 
 <p align="center">
   <img src="assets/screenshots/app.png" alt="Duckling running on Linux" width="760" />
@@ -49,7 +49,7 @@ The application embeds its lightweight webview UI directly into a single strippe
 - `src/logger.rs` — Session activity ring buffer, real-time UI log emitter, and rotating persistent log file (`~/.config/duckling/duckling.log`)
 - `src/state.rs` — Session manager, concurrent recursive transfer queue, and Live Edit file watcher
 - `ui/` — Embedded single-pane interface (`index.html`, `styles.css`, `app.js`)
-- `packaging/` & `scripts/build-appimage.sh` — Freedesktop `.desktop`, AppStream metainfo, `AppRun`, and offline-capable AppImage builder
+- `packaging/` & `scripts/` — Freedesktop `.desktop`, AppStream metainfo, Flathub-ready Flatpak manifest (`packaging/flatpak/`), offline `cargo-sources.json` generator, and AppImage/Flatpak build scripts
 
 ### Keyboard Shortcuts
 
@@ -95,7 +95,39 @@ cargo build --release       # Build optimized release binary at target/release/d
 
 ---
 
-## 3. Packaging: Linux AppImage
+## 3. Packaging: Linux Flatpak (Flathub-ready)
+
+### One-time Flatpak SDK setup
+
+```bash
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user flathub org.flatpak.Builder org.gnome.Sdk//51 org.freedesktop.Sdk.Extension.rust-stable//26.08
+```
+
+### Build and install locally
+
+```bash
+./scripts/build-flatpak.sh
+```
+
+This regenerates `packaging/flatpak/cargo-sources.json` from `Cargo.lock`, validates the AppStream metainfo (`appstreamcli validate --pedantic`), builds the Flatpak offline inside `org.flatpak.Builder`, runs `flatpak-builder-lint`, and exports `Duckling-x86_64.flatpak`.
+
+Install and run the generated bundle:
+
+```bash
+flatpak install --user Duckling-x86_64.flatpak
+flatpak run io.github.carloaugx.duckling
+```
+
+Or pass `INSTALL_LOCAL=1 ./scripts/build-flatpak.sh` to build and install in one step.
+
+### Submitting to Flathub
+
+The Flathub submission manifest is located at `packaging/flatpak/io.github.carloaugx.duckling.yml` together with `packaging/flatpak/cargo-sources.json`. Before opening a PR on `flathub/flathub`, tag a new GitHub release containing the updated `packaging/` files and update `tag` and `commit` in `packaging/flatpak/io.github.carloaugx.duckling.yml`.
+
+---
+
+## 4. Packaging: Linux AppImage
 
 ### Build with the helper script (Recommended with Gear Lever)
 

@@ -200,8 +200,7 @@
       renderFileTable();
     } else {
       renderBookmarks();
-      const n = state.bookmarks.length;
-      $("status-count").textContent = n === 1 ? "1 bookmark" : `${n} bookmarks`;
+      $("status-count").textContent = "";
     }
     renderTransfers();
   }
@@ -1346,6 +1345,14 @@
         e.preventDefault();
         await deleteEntry(sel);
       }
+    }
+  });
+
+  $("btn-github-link").addEventListener("click", async () => {
+    try {
+      await rpc("open_github");
+    } catch (err) {
+      showToast(err.message, "error");
     }
   });
 

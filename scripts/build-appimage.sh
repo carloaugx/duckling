@@ -30,17 +30,17 @@ chmod +x "${APPDIR}/usr/bin/${BIN_NAME}"
 cp "packaging/AppRun" "${APPDIR}/AppRun"
 chmod +x "${APPDIR}/AppRun"
 
-cp "packaging/duckling.desktop" "${APPDIR}/${APP_ID}.desktop"
-cp "packaging/duckling.desktop" "${APPDIR}/usr/share/applications/${APP_ID}.desktop"
+cp "packaging/${APP_ID}.desktop" "${APPDIR}/${APP_ID}.desktop"
+cp "packaging/${APP_ID}.desktop" "${APPDIR}/usr/share/applications/${APP_ID}.desktop"
 cp "packaging/${APP_ID}.metainfo.xml" "${APPDIR}/usr/share/metainfo/${APP_ID}.metainfo.xml"
 
-cp "assets/duckling.svg" "${APPDIR}/usr/share/icons/hicolor/scalable/apps/duckling.svg"
+cp "assets/duckling.svg" "${APPDIR}/usr/share/icons/hicolor/scalable/apps/${APP_ID}.svg"
 
 if command -v rsvg-convert >/dev/null 2>&1; then
-  rsvg-convert -w 256 -h 256 "assets/duckling.svg" -o "${APPDIR}/duckling.png"
-  cp "${APPDIR}/duckling.png" "${APPDIR}/usr/share/icons/hicolor/256x256/apps/duckling.png"
+  rsvg-convert -w 256 -h 256 "assets/duckling.svg" -o "${APPDIR}/${APP_ID}.png"
+  cp "${APPDIR}/${APP_ID}.png" "${APPDIR}/usr/share/icons/hicolor/256x256/apps/${APP_ID}.png"
 else
-  cp "assets/duckling.svg" "${APPDIR}/duckling.svg"
+  cp "assets/duckling.svg" "${APPDIR}/${APP_ID}.svg"
 fi
 
 if [ "${PREPARE_ONLY:-0}" = "1" ]; then

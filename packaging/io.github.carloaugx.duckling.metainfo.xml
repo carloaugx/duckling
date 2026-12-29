@@ -4,19 +4,74 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <name>Duckling</name>
-  <summary>Fast FTP, SFTP and S3 rust client</summary>
+  <summary>Fast FTP, FTPS, SFTP, S3 and Azure Blob client</summary>
   <developer id="io.github.carloaugx">
     <name>Carlo</name>
   </developer>
   <description>
     <p>
-      Duckling is a fast, lightweight Rust desktop client for SFTP, FTP, FTPS, and Amazon S3 / S3-compatible storage on Linux, featuring a clean single-pane interface inspired by Cyberduck, native .duck bookmark compatibility, and Live Edit.
+      Duckling is a fast, lightweight Rust desktop client for SFTP, FTP, FTPS, Amazon S3 / S3-compatible object storage, and Azure Blob Storage on Linux, inspired by the clean single-pane workflow of Cyberduck.
     </p>
+    <ul>
+      <li>Native Rust SFTP, FTP/FTPS (rustls), Amazon S3 / S3-compatible, and Azure Blob backends</li>
+      <li>Clean single-pane browser with Quick Connect, inline Test Connection, and Light/Dark theme</li>
+      <li>Cyberduck .duck bookmark import/export alongside secure keyring and AES-256-GCM vault storage</li>
+      <li>Async transfer queue with drag-and-drop and Live Edit with your external editor</li>
+      <li>Activity Log drawer with rotating log file and 1-click presigned S3 / Azure SAS URL sharing</li>
+    </ul>
   </description>
   <url type="homepage">https://github.com/carloaugx/duckling</url>
+  <url type="bugtracker">https://github.com/carloaugx/duckling/issues</url>
+  <url type="vcs-browser">https://github.com/carloaugx/duckling</url>
   <launchable type="desktop-id">io.github.carloaugx.duckling.desktop</launchable>
   <provides>
     <binary>duckling</binary>
   </provides>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Duckling single-pane remote file browser and connection toolbar</caption>
+      <image>https://raw.githubusercontent.com/carloaugx/duckling/v0.2.0/assets/screenshots/app.png</image>
+    </screenshot>
+  </screenshots>
+  <branding>
+    <color type="primary" scheme_preference="light">#f5c842</color>
+    <color type="primary" scheme_preference="dark">#b8860b</color>
+  </branding>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">760</display_length>
+  </requires>
+  <releases>
+    <release version="0.3.0" date="2026-12-29">
+      <description>
+        <p>Added official Flatpak packaging (Flathub-ready) and UI polish.</p>
+        <ul>
+          <li>Flatpak build using GNOME 51 runtime with offline Cargo sources</li>
+          <li>Flatpak sandbox support for Live Edit with external editors</li>
+          <li>Added GitHub repository link to the status bar</li>
+          <li>Updated AppStream metainfo and desktop entry for Flathub</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.2.0" date="2026-12-21">
+      <description>
+        <p>Added Azure Blob Storage support and inline connection testing.</p>
+        <ul>
+          <li>Pure-Rust Azure Blob Storage backend with SharedKey and SAS Token authentication</li>
+          <li>Inline Test Connection button in the connection and bookmark sheet</li>
+          <li>Streamlined Amazon S3 and S3 Custom Endpoint presets</li>
+          <li>Security hardening and expanded unit test suite</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.1.0" date="2026-12-20">
+      <description>
+        <p>Initial release with SFTP, FTP/FTPS, and Amazon S3 / S3-compatible support, .duck bookmarks, async transfer queue, and Live Edit.</p>
+      </description>
+    </release>
+  </releases>
   <content_rating type="oars-1.1" />
 </component>

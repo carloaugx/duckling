@@ -737,6 +737,43 @@ td.cell-perm {
   min-width: 0;
 }
 
+.status-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.status-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 4px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.12s ease, background 0.12s ease;
+}
+
+.status-link svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.status-link:hover {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+
+.status-link:hover svg {
+  opacity: 1;
+}
+
 .status-dot {
   width: 8px;
   height: 8px;
