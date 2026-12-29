@@ -6,7 +6,7 @@ cd "${ROOT_DIR}"
 
 APP_ID="io.github.carloaugx.duckling"
 ARCH="$(uname -m)"
-MANIFEST="${ROOT_DIR}/packaging/flatpak/${APP_ID}.local.yml"
+MANIFEST="${ROOT_DIR}/packaging/flatpak/${APP_ID}.yml"
 BUILD_DIR="${ROOT_DIR}/flatpak-build"
 REPO_DIR="${ROOT_DIR}/flatpak-repo"
 BUNDLE_OUT="${ROOT_DIR}/Duckling-${ARCH}.flatpak"
