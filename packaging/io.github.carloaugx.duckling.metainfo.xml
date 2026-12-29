@@ -32,6 +32,10 @@
       <caption>Duckling single-pane remote file browser and connection toolbar</caption>
       <image>https://raw.githubusercontent.com/carloaugx/duckling/v0.2.0/assets/screenshots/app.png</image>
     </screenshot>
+    <screenshot>
+      <caption>Connection sheet supporting SFTP, FTP, FTPS, Amazon S3, and Azure Blob</caption>
+      <image>https://raw.githubusercontent.com/carloaugx/duckling/main/assets/screenshots/protocols.png</image>
+    </screenshot>
   </screenshots>
   <branding>
     <color type="primary" scheme_preference="light">#f5c842</color>

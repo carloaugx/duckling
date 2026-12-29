@@ -20,6 +20,10 @@ This project was generated using the **[Antigravity](https://antigravity.google/
 
 ## Features
 
+<p align="center">
+  <img src="assets/screenshots/protocols.png" alt="Supported protocols in Duckling: SFTP, FTP, FTPS, Amazon S3, and Azure Blob" width="720" />
+</p>
+
 - **Clean single-pane desktop UI** — top toolbar with icon labels (*Open Connection*, *Bookmarks*, *Action*, *Refresh*, *Edit*, *Upload*, *Download*, *New Folder*, *Logs*, *Transfers*), drop-down connection sheet with inline **Test** connection check, live URL preview, and automatic Light / Dark theme
 - **Native Rust SFTP backend** — password authentication, SSH private keys (`ed25519`, `ecdsa`, `rsa-sha2-256` with passphrase), automatic `~/.ssh/id_*` discovery, and dedicated transfer channels so browsing stays responsive during uploads/downloads
 - **Native Rust FTP & FTPS (Explicit AUTH TLS)** — powered by `rustls` (no host OpenSSL version mismatches), passive mode with NAT workaround, anonymous login, and optional self-signed certificate acceptance
