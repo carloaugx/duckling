@@ -19,6 +19,7 @@ build-options:
   append-path: /usr/lib/sdk/rust-stable/bin
   env:
     CARGO_HOME: /run/build/duckling/cargo
+    CARGO_BUILD_JOBS: '4'
 
 modules:
   - name: duckling
